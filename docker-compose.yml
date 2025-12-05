@@ -1,0 +1,27 @@
+services:
+  web:
+    build: .
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+    volumes:
+      - .:/code
+    ports:
+      - 8000:8000
+    environment:
+      - PYTHONPATH=/code/src
+      - DATABASE_URL=postgresql+asyncpg://postgres:opay_secret@db:5432/ledger_db
+    depends_on:
+      - db
+
+  db:
+    image: postgres:15-alpine
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=opay_secret
+      - POSTGRES_DB=ledger_db
+    ports:
+      - 5432:5432
+
+volumes:
+  postgres_data:
